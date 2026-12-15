@@ -37,6 +37,7 @@ jobs:
           else
             gradle assembleDebug --stacktrace
           fi
+          echo "=== Built APK files ==="
           find . -name "*.apk" -print
 
       - name: Upload APK Artifact
