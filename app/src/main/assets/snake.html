@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>الأفعى البحرية - ياسر حشيبر</title>
+  <style>
+    * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+    body { margin: 0; min-height: 100vh; background: radial-gradient(circle at top, #0c3547 0%, #051923 55%, #020c12 100%); color: #f0f9ff; font-family: system-ui, sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 12px; gap: 9px; }
+    .header { width: 100%; max-width: 360px; display: flex; justify-content: space-between; align-items: center; gap: 4px; background: rgba(7, 42, 59, 0.9); border: 1px solid rgba(56, 189, 248, 0.24); padding: 8px 9px; border-radius: 13px; font-weight: 700; font-size: 12px; }
+    .stat-pill { background: rgba(2, 24, 36, 0.78); padding: 5px 7px; border-radius: 8px; border: 1px solid rgba(125, 211, 252, 0.14); white-space: nowrap; }
+    .level-banner { width: 100%; max-width: 360px; display: flex; justify-content: space-between; font-size: 12px; color: #bae6fd; padding: 0 4px; }
+    .board-wrap { position: relative; width: 100%; max-width: 360px; aspect-ratio: 1 / 1; touch-action: none; }
+    canvas { width: 100%; height: 100%; border: 2px solid #0e7490; border-radius: 16px; display: block; box-shadow: 0 14px 32px rgba(0, 0, 0, 0.55); }
+    .overlay { position: absolute; inset: 0; background: rgba(2, 18, 28, 0.9); border-radius: 16px; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center; padding: 16px; }
+    .overlay.show { display: flex; }
+    .overlay h2 { margin: 0; font-size: 21px; color: #38bdf8; }
+    .overlay-sub { font-size: 12px; color: #94a3b8; }
+    button { background: linear-gradient(135deg, #0284c7, #0369a1); color: #f8fafc; border: none; border-radius: 10px; padding: 9px 13px; font-size: 13px; font-weight: 700; cursor: pointer; }
+    .controls { width: 192px; display: grid; grid-template-columns: repeat(3, 58px); grid-template-rows: repeat(2, 58px); gap: 9px; justify-content: center; }
+    .ctrl-btn { width: 58px; height: 58px; padding: 0; background: linear-gradient(180deg, #0c4a6e, #082f49); border: 1px solid rgba(56, 189, 248, 0.28); border-radius: 12px; font-size: 18px; display: flex; align-items: center; justify-content: center; }
+    .btn-up { grid-column: 2; grid-row: 1; } .btn-left { grid-column: 1; grid-row: 2; } .btn-down { grid-column: 2; grid-row: 2; } .btn-right { grid-column: 3; grid-row: 2; }
+    .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+    .btn-secondary { background: #0e4a63; border: 1px solid rgba(125, 211, 252, 0.2); font-size: 12px; padding: 7px 10px; }
+    .footer-sig { margin-top: 2px; font-size: 12px; color: #94a3b8; text-align: center; }
+    .footer-sig span { color: #38bdf8; font-weight: 700; }
+  
+    .snake-mode-switcher { width: 100%; max-width: 360px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 auto 8px; }
+    .snake-mode-link { text-decoration: none; text-align: center; padding: 8px 10px; border-radius: 10px; font-size: 12px; font-weight: 800; background: #082f49; color: #bae6fd; border: 1px solid rgba(125,211,252,0.25); }
+    .snake-mode-link.current { background: linear-gradient(135deg, #0284c7, #0369a1); color: #fff; border-color: #7dd3fc; }
+    .snake-levels-box { width: 100%; max-width: 360px; margin: 8px auto 0; background: rgba(7, 42, 59, 0.75); border: 1px solid rgba(56, 189, 248, 0.22); border-radius: 12px; padding: 8px; }
+    .snake-levels-title { font-size: 11.5px; font-weight: 700; color: #7dd3fc; margin-bottom: 6px; }
+    .snake-levels-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+    .snake-lvl-chip { background: #082f49; color: #e0f2fe; border: 1px solid rgba(125,211,252,0.2); border-radius: 8px; padding: 5px 4px; font-size: 11px; font-weight: 700; text-align: center; }
+
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="stat-pill"><span id="lblScore">النقاط</span>: <span id="score">0</span></div>
+    <div class="stat-pill"><span id="lblLevel">المستوى</span>: <span id="level">1</span>/10</div>
+    <div class="stat-pill"><span id="lblBest">الأعلى</span>: <span id="best">0</span></div>
+    <button class="btn-secondary" id="soundBtn" type="button">الصوت: تشغيل</button>
+  </div>
+  <div class="level-banner"><span id="stageName">الأعماق البحرية</span><span id="stageProgress">الهدف: 5</span></div>
+  <div class="board-wrap" id="boardWrap">
+    <canvas id="game" width="360" height="360"></canvas>
+    <div class="overlay" id="overlay">
+      <h2 id="overlayTitle">انتهت اللعبة!</h2>
+      <div id="overlayMsg">نتيجتك: 0</div>
+      <div class="overlay-sub" id="overlayCredit">صُنعت بحرفية بواسطة: ياسر حشيبر</div>
+      <button id="restartBtn" type="button">العب مرة أخرى</button>
+    </div>
+  </div>
+  <div class="controls" dir="ltr">
+    <button class="ctrl-btn btn-up" data-dir="UP" type="button">▲</button>
+    <button class="ctrl-btn btn-left" data-dir="LEFT" type="button">◀</button>
+    <button class="ctrl-btn btn-down" data-dir="DOWN" type="button">▼</button>
+    <button class="ctrl-btn btn-right" data-dir="RIGHT" type="button">▶</button>
+  </div>
+  <div class="actions">
+    <button class="btn-secondary" id="pauseBtn" type="button">إيقاف مؤقت</button>
+    <button class="btn-secondary" id="resetBtn" type="button">إعادة ضبط</button>
+    <button class="btn-secondary" id="langBtn" type="button">English</button>
+  </div>
+  <div class="footer-sig"><span id="lblFooter">تصميم وبرمجة</span>: <span>ياسر حشيبر</span></div>
+<script>
+const canvas = document.getElementById("game"), ctx = canvas.getContext("2d");
+const lblScore = document.getElementById("lblScore"), lblLevel = document.getElementById("lblLevel"), lblBest = document.getElementById("lblBest"), lblFooter = document.getElementById("lblFooter");
+const stageNameEl = document.getElementById("stageName"), stageProgressEl = document.getElementById("stageProgress");
+const scoreEl = document.getElementById("score"), levelEl = document.getElementById("level"), bestEl = document.getElementById("best");
+const overlay = document.getElementById("overlay"), overlayTitle = document.getElementById("overlayTitle"), overlayMsg = document.getElementById("overlayMsg"), overlayCredit = document.getElementById("overlayCredit");
+const restartBtn = document.getElementById("restartBtn"), pauseBtn = document.getElementById("pauseBtn"), resetBtn = document.getElementById("resetBtn"), soundBtn = document.getElementById("soundBtn"), langBtn = document.getElementById("langBtn"), boardWrap = document.getElementById("boardWrap");
+const gridSize = 20, tileCount = canvas.width / gridSize, maxBonusTimer = 55;
+
+const LEVELS = [
+  { level: 1, target: 5,  speed: 350, ar: "الأعماق البحرية", en: "Deep Ocean",     bg: "radial-gradient(circle at top, #0c3547 0%, #051923 55%, #020c12 100%)", top: "#072a3d", bot: "#03121c", brd: "#0e7490", hd: "#2dd4bf", bd: "#38bdf8", ft: "pearl",   fc: "#fb7185" },
+  { level: 2, target: 10, speed: 332, ar: "الشعاب المرجانية", en: "Coral Reef",     bg: "radial-gradient(circle at top, #134e4a 0%, #062826 55%, #021211 100%)", top: "#0b3b38", bot: "#041c1a", brd: "#14b8a6", hd: "#5eead4", bd: "#2dd4bf", ft: "diamond", fc: "#f472b6" },
+  { level: 3, target: 16, speed: 315, ar: "الميناء الليلي",   en: "Night Harbor",   bg: "radial-gradient(circle at top, #1e3a8a 0%, #0b1942 55%, #050b1f 100%)", top: "#112259", bot: "#070f2b", brd: "#3b82f6", hd: "#93c5fd", bd: "#60a5fa", ft: "star",    fc: "#fbbf24" },
+  { level: 4, target: 22, speed: 298, ar: "البحيرة الفيروزية", en: "Turquoise Bay", bg: "radial-gradient(circle at top, #0e7490 0%, #063240 55%, #02161d 100%)", top: "#084c61", bot: "#03222c", brd: "#22d3ee", hd: "#a5f3fc", bd: "#06b6d4", ft: "ring",    fc: "#fb923c" },
+  { level: 5, target: 29, speed: 282, ar: "تيار الخليج",      en: "Gulf Current",   bg: "radial-gradient(circle at top, #1d4ed8 0%, #0d2366 55%, #050e2e 100%)", top: "#122c7a", bot: "#08143b", brd: "#6366f1", hd: "#c7d2fe", bd: "#818cf8", ft: "heart",   fc: "#f43f5e" },
+  { level: 6, target: 36, speed: 266, ar: "واحة الغروب",      en: "Sunset Lagoon",  bg: "radial-gradient(circle at top, #7c2d12 0%, #3b1407 55%, #1a0802 100%)", top: "#4a1b0b", bot: "#210b04", brd: "#f97316", hd: "#fed7aa", bd: "#fb923c", ft: "diamond", fc: "#38bdf8" },
+  { level: 7, target: 44, speed: 250, ar: "المد الزمردي",      en: "Emerald Tide",   bg: "radial-gradient(circle at top, #065f46 0%, #032b20 55%, #01140e 100%)", top: "#053d2e", bot: "#021c15", brd: "#10b981", hd: "#a7f3d0", bd: "#34d399", ft: "star",    fc: "#facc15" },
+  { level: 8, target: 52, speed: 235, ar: "المحيط البنفسجي",   en: "Violet Abyss",   bg: "radial-gradient(circle at top, #4c1d95 0%, #220b47 55%, #0f0421 100%)", top: "#2e1065", bot: "#14062e", brd: "#a855f7", hd: "#e9d5ff", bd: "#c084fc", ft: "ring",    fc: "#4ade80" },
+  { level: 9, target: 61, speed: 220, ar: "الفجر الذهبي",      en: "Golden Dawn",    bg: "radial-gradient(circle at top, #78350f 0%, #381806 55%, #1a0a02 100%)", top: "#451a03", bot: "#1f0b01", brd: "#eab308", hd: "#fef08a", bd: "#facc15", ft: "heart",   fc: "#22d3ee" },
+  { level: 10, target: 72, speed: 205, ar: "تاج البحار",      en: "Crown of Seas",  bg: "radial-gradient(circle at top, #881337 0%, #3f0719 55%, #1c020a 100%)", top: "#4c0519", bot: "#24020b", brd: "#fb7185", hd: "#fecdd3", bd: "#fb7185", ft: "star",    fc: "#fde047" }
+];
+
+const i18n = {
+  ar: { lang: "ar", dir: "rtl", title: "الأفعى البحرية - ياسر حشيبر", score: "النقاط", level: "المستوى", best: "الأعلى", soundOn: "الصوت: تشغيل", soundOff: "الصوت: مكتوم", pause: "إيقاف مؤقت", resume: "استئناف", reset: "إعادة ضبط", langSwitch: "English", gameOver: "انتهت اللعبة!", victory: "أتممت المستويات العشرة!", result: (s, l) => `نتيجتك: ${s} — المستوى: ${l}/10`, creditOverlay: "صُنعت بحرفية بواسطة: ياسر حشيبر", playAgain: "العب مرة أخرى", footer: "تصميم وبرمجة", goal: "الهدف" },
+  en: { lang: "en", dir: "ltr", title: "Ocean Snake - Yaser Hashiber", score: "Score", level: "Level", best: "Best", soundOn: "Sound: On", soundOff: "Sound: Off", pause: "Pause", resume: "Resume", reset: "Reset", langSwitch: "العربية", gameOver: "Game Over!", victory: "All 10 Levels Cleared!", result: (s, l) => `Your Score: ${s} — Level: ${l}/10`, creditOverlay: "Crafted by: Yaser Hashiber", playAgain: "Play Again", footer: "Designed & Coded by", goal: "Goal" }
+};
+
+let currentLang = localStorage.getItem("snake_lang_v1") === "en" ? "en" : "ar";
+let snake = [], dir = { x: 1, y: 0 }, nextDir = { x: 1, y: 0 }, food = null, bonusFood = null, bonusTimer = 0, score = 0, level = 1;
+let bestScore = Number(localStorage.getItem("snake_best_v1") || 0), isPaused = false, isGameOver = false, speedMs = 350, lastTime = 0, soundEnabled = true, audioCtx = null, particles = [];
+bestEl.textContent = bestScore;
+
+const cfgNow = () => LEVELS[Math.min(Math.max(level - 1, 0), LEVELS.length - 1)];
+function applyTheme() {
+  const c = cfgNow(), t = i18n[currentLang];
+  document.body.style.background = c.bg; canvas.style.borderColor = c.brd;
+  stageNameEl.textContent = currentLang === "ar" ? c.ar : c.en; stageProgressEl.textContent = `${t.goal}: ${c.target}`; speedMs = c.speed;
+}
+function applyLang() {
+  const t = i18n[currentLang];
+  document.documentElement.lang = t.lang; document.documentElement.dir = t.dir; document.title = t.title;
+  lblScore.textContent = t.score; lblLevel.textContent = t.level; lblBest.textContent = t.best; lblFooter.textContent = t.footer;
+  soundBtn.textContent = soundEnabled ? t.soundOn : t.soundOff; pauseBtn.textContent = isPaused ? t.resume : t.pause;
+  resetBtn.textContent = t.reset; langBtn.textContent = t.langSwitch; overlayCredit.textContent = t.creditOverlay; restartBtn.textContent = t.playAgain;
+  if (isGameOver) overlayMsg.textContent = t.result(score, level);
+  applyTheme();
+}
+langBtn.addEventListener("click", () => { currentLang = currentLang === "ar" ? "en" : "ar"; localStorage.setItem("snake_lang_v1", currentLang); applyLang(); });
+
+function tone(freq, dur, type = "sine", vol = 0.08) {
+  if (!soundEnabled) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, audioCtx.currentTime);
+    g.gain.setValueAtTime(vol, audioCtx.currentTime); g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+    o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime + dur);
+  } catch (e) {}
+}
+const eatSfx = b => b ? (tone(660, 0.12, "triangle", 0.1), setTimeout(() => tone(880, 0.16, "triangle", 0.1), 90)) : tone(520, 0.1, "sine", 0.08);
+const lvlSfx = () => { tone(587, 0.09, "triangle", 0.08); setTimeout(() => tone(784, 0.11, "triangle", 0.08), 85); setTimeout(() => tone(988, 0.15, "triangle", 0.09), 170); };
+const overSfx = () => { tone(260, 0.18, "sawtooth", 0.08); setTimeout(() => tone(180, 0.25, "sawtooth", 0.08), 150); };
+soundBtn.addEventListener("click", () => { soundEnabled = !soundEnabled; soundBtn.textContent = soundEnabled ? i18n[currentLang].soundOn : i18n[currentLang].soundOff; if (soundEnabled) tone(600, 0.08, "sine", 0.06); });
+
+function sparks(cx, cy, col, n = 8) {
+  const x0 = cx * gridSize + gridSize / 2, y0 = cy * gridSize + gridSize / 2;
+  for (let i = 0; i < n; i++) { const a = (Math.PI * 2 * i) / n + Math.random() * 0.4, s = 1 + Math.random() * 2; particles.push({ x: x0, y: y0, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 1, col }); }
+}
+function freeCell() {
+  while (true) {
+    const c = { x: Math.floor(Math.random() * tileCount), y: Math.floor(Math.random() * tileCount) };
+    if (!snake.some(p => p.x === c.x && p.y === c.y) && !(food && food.x === c.x && food.y === c.y) && !(bonusFood && bonusFood.x === c.x && bonusFood.y === c.y)) return c;
+  }
+}
+function initGame() {
+  snake = [{ x: 9, y: 9 }, { x: 8, y: 9 }, { x: 7, y: 9 }]; dir = { x: 1, y: 0 }; nextDir = { x: 1, y: 0 };
+  score = 0; level = 1; isPaused = false; isGameOver = false; bonusFood = null; bonusTimer = 0; particles = [];
+  food = freeCell(); scoreEl.textContent = score; levelEl.textContent = level; pauseBtn.textContent = i18n[currentLang].pause; overlay.classList.remove("show"); applyTheme();
+}
+function setDir(d) {
+  const m = { UP: { x: 0, y: -1 }, DOWN: { x: 0, y: 1 }, LEFT: { x: -1, y: 0 }, RIGHT: { x: 1, y: 0 } }, c = m[d];
+  if (c && !(c.x === -dir.x && c.y === -dir.y)) nextDir = c;
+}
+function endGame(won) {
+  isGameOver = true; const t = i18n[currentLang];
+  won ? (lvlSfx(), overlayTitle.textContent = t.victory) : (overSfx(), overlayTitle.textContent = t.gameOver);
+  overlayMsg.textContent = t.result(score, level); overlay.classList.add("show");
+}
+function update() {
+  if (isPaused || isGameOver) return;
+  dir = nextDir; const h = { x: snake[0].x + dir.x, y: snake[0].y + dir.y };
+  if (h.x < 0 || h.x >= tileCount || h.y < 0 || h.y >= tileCount || snake.some(p => p.x === h.x && p.y === h.y)) return endGame(false);
+  snake.unshift(h); const c = cfgNow(); let ate = false;
+  if (h.x === food.x && h.y === food.y) { score += 1; ate = true; eatSfx(false); sparks(h.x, h.y, c.fc, 7); food = freeCell(); if (!bonusFood && Math.random() < 0.35) { bonusFood = freeCell(); bonusTimer = maxBonusTimer; } }
+  else if (bonusFood && h.x === bonusFood.x && h.y === bonusFood.y) { score += 3; ate = true; eatSfx(true); sparks(h.x, h.y, "#facc15", 12); bonusFood = null; bonusTimer = 0; }
+  if (!ate) snake.pop();
+  if (bonusFood && --bonusTimer <= 0) bonusFood = null;
+  scoreEl.textContent = score;
+  if (score > bestScore) { bestScore = score; bestEl.textContent = bestScore; localStorage.setItem("snake_best_v1", String(bestScore)); }
+  if (level < LEVELS.length && score >= c.target) { level += 1; levelEl.textContent = level; applyTheme(); lvlSfx(); sparks(h.x, h.y, "#fde047", 14); }
+  else if (level === LEVELS.length && score >= c.target) endGame(true);
+}
+function drawBox(x, y, s, col, r = 5) { ctx.fillStyle = col; ctx.beginPath(); ctx.roundRect(x, y, s, s, r); ctx.fill(); }
+function drawFood(cell, type, col, time) {
+  const cx = cell.x * gridSize + gridSize / 2, cy = cell.y * gridSize + gridSize / 2, r = gridSize * 0.35 + Math.sin(time * 0.008) * 0.4;
+  ctx.fillStyle = col; ctx.strokeStyle = col; ctx.lineWidth = 2;
+  if (type === "pearl") { ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill(); }
+  else if (type === "diamond") { ctx.beginPath(); ctx.moveTo(cx, cy - r - 1); ctx.lineTo(cx + r + 1, cy); ctx.lineTo(cx, cy + r + 1); ctx.lineTo(cx - r - 1, cy); ctx.closePath(); ctx.fill(); }
+  else if (type === "star") { ctx.beginPath(); for (let i = 0; i < 10; i++) { const rad = i % 2 === 0 ? r + 1.5 : r * 0.48, a = -Math.PI / 2 + (i * Math.PI) / 5; const x = cx + Math.cos(a) * rad, y = cy + Math.sin(a) * rad; i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y); } ctx.closePath(); ctx.fill(); }
+  else if (type === "ring") { ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke(); ctx.beginPath(); ctx.arc(cx, cy, r * 0.35, 0, Math.PI * 2); ctx.fill(); }
+  else { ctx.beginPath(); ctx.moveTo(cx, cy + r * 0.8); ctx.bezierCurveTo(cx - r * 1.3, cy - r * 0.2, cx - r * 0.6, cy - r * 1.1, cx, cy - r * 0.35); ctx.bezierCurveTo(cx + r * 0.6, cy - r * 1.1, cx + r * 1.3, cy - r * 0.2, cx, cy + r * 0.8); ctx.fill(); }
+}
+function draw(time) {
+  const c = cfgNow(), g = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+  g.addColorStop(0, c.top); g.addColorStop(1, c.bot); ctx.fillStyle = g; ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.strokeStyle = "rgba(255,255,255,0.05)"; ctx.lineWidth = 1;
+  for (let i = 0; i <= tileCount; i++) { ctx.beginPath(); ctx.moveTo(i * gridSize, 0); ctx.lineTo(i * gridSize, canvas.height); ctx.stroke(); ctx.beginPath(); ctx.moveTo(0, i * gridSize); ctx.lineTo(canvas.width, i * gridSize); ctx.stroke(); }
+  if (food) drawFood(food, c.ft, c.fc, time);
+  if (bonusFood) { const cx = bonusFood.x * gridSize + gridSize / 2, cy = bonusFood.y * gridSize + gridSize / 2, ratio = Math.max(0, bonusTimer / maxBonusTimer); ctx.strokeStyle = "rgba(250,204,21,0.9)"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(cx, cy, gridSize * 0.46, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * ratio); ctx.stroke(); ctx.fillStyle = "#facc15"; ctx.beginPath(); ctx.arc(cx, cy, gridSize * 0.34, 0, Math.PI * 2); ctx.fill(); }
+  snake.forEach((p, i) => { ctx.globalAlpha = i === 0 ? 1 : Math.max(0.45, 1 - i * 0.03); drawBox(p.x * gridSize + 1, p.y * gridSize + 1, gridSize - 2, i === 0 ? c.hd : c.bd, i === 0 ? 7 : 5); ctx.globalAlpha = 1; });
+  particles = particles.filter(p => p.life > 0);
+  particles.forEach(p => { p.x += p.vx; p.y += p.vy; p.life -= 0.06; ctx.globalAlpha = Math.max(0, p.life); ctx.fillStyle = p.col; ctx.beginPath(); ctx.arc(p.x, p.y, 2.5, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 1; });
+}
+function loop(ts) { if (ts - lastTime >= speedMs) { lastTime = ts; update(); } draw(ts); requestAnimationFrame(loop); }
+document.querySelectorAll(".ctrl-btn[data-dir]").forEach(b => b.addEventListener("click", () => setDir(b.dataset.dir)));
+let sx = 0, sy = 0;
+boardWrap.addEventListener("touchstart", e => { const t = e.touches[0]; sx = t.clientX; sy = t.clientY; }, { passive: true });
+boardWrap.addEventListener("touchend", e => { const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy; if (Math.abs(dx) < 20 && Math.abs(dy) < 20) return; Math.abs(dx) > Math.abs(dy) ? setDir(dx > 0 ? "RIGHT" : "LEFT") : setDir(dy > 0 ? "DOWN" : "UP"); }, { passive: true });
+pauseBtn.addEventListener("click", () => { if (!isGameOver) { isPaused = !isPaused; pauseBtn.textContent = isPaused ? i18n[currentLang].resume : i18n[currentLang].pause; } });
+resetBtn.addEventListener("click", initGame); restartBtn.addEventListener("click", initGame);
+initGame(); applyLang(); requestAnimationFrame(loop);
+</script>
+  <div class="snake-levels-box">
+    <div class="snake-levels-title">مستويات لعبة الثعبان (1 - 10)</div>
+    <div class="snake-levels-grid" id="snakeLevelsGrid"></div>
+  </div>
+
+
+<script>
+(function() {
+  const grid = document.getElementById("snakeLevelsGrid");
+  if (!grid) return;
+  const maxLvl = 10;
+  for (let i = 1; i <= maxLvl; i++) {
+    const chip = document.createElement("div");
+    chip.className = "snake-lvl-chip";
+    chip.textContent = "L" + i;
+    grid.appendChild(chip);
+  }
+})();
+</script>
+
+
+<script>
+(function() {
+  const grid = document.getElementById("snakeLevelsGrid");
+  if (!grid || grid.children.length > 0) return;
+  for (let i = 1; i <= 10; i++) {
+    const chip = document.createElement("div");
+    chip.className = "snake-lvl-chip";
+    chip.textContent = "L" + i;
+    grid.appendChild(chip);
+  }
+})();
+</script>
+
+</body></html>

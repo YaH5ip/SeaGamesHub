@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>صناديق الكنوز - ياسر حشيبر</title>
+  <style>
+    * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+    body { margin: 0; min-height: 100vh; background: radial-gradient(circle at top, #0c3547 0%, #051923 55%, #020c12 100%); color: #f0f9ff; font-family: system-ui, sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 12px; gap: 10px; }
+    .top-bar { width: 100%; max-width: 360px; display: flex; justify-content: space-between; align-items: center; gap: 5px; background: rgba(7, 42, 59, 0.92); border: 1px solid rgba(56, 189, 248, 0.25); padding: 8px 10px; border-radius: 13px; font-weight: 700; font-size: 12px; }
+    .pill { background: rgba(2, 24, 36, 0.8); padding: 5px 8px; border-radius: 8px; border: 1px solid rgba(125, 211, 252, 0.16); white-space: nowrap; }
+    .info-row { width: 100%; max-width: 360px; display: flex; justify-content: space-between; font-size: 12px; color: #bae6fd; padding: 0 4px; }
+    .grid-9 { width: 100%; max-width: 360px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .box-card { aspect-ratio: 1 / 1; border-radius: 14px; background: linear-gradient(160deg, #0e4a63, #07293b); border: 2px solid #155e75; color: #f8fafc; font-size: 22px; font-weight: 800; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; cursor: pointer; box-shadow: 0 8px 18px rgba(0,0,0,0.4); transition: transform 0.14s ease, background 0.2s ease, border-color 0.2s ease; }
+    .box-card:active { transform: scale(0.95); }
+    .box-card.opened-coin { background: linear-gradient(160deg, #14532d, #052e16); border-color: #4ade80; color: #fef08a; }
+    .box-card.opened-bomb { background: linear-gradient(160deg, #7f1d1d, #450a0a); border-color: #f87171; color: #fecaca; }
+    .box-val { font-size: 13px; font-weight: 700; }
+    .levels-panel { width: 100%; max-width: 360px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+    .lvl-btn { padding: 7px 4px; border-radius: 9px; font-size: 11px; font-weight: 700; background: #082f49; color: #e0f2fe; border: 1px solid rgba(125,211,252,0.22); cursor: pointer; }
+    .lvl-btn.active { background: linear-gradient(135deg, #0284c7, #0369a1); border-color: #7dd3fc; }
+    .lvl-btn.locked { opacity: 0.55; background: #0f172a; }
+    .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+    button.action-btn { background: linear-gradient(135deg, #0284c7, #0369a1); color: #fff; border: none; border-radius: 10px; padding: 8px 12px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    button.sec-btn { background: #0e4a63; border: 1px solid rgba(125,211,252,0.2); }
+    .status-msg { min-height: 20px; font-size: 12.5px; font-weight: 700; color: #7dd3fc; text-align: center; max-width: 360px; }
+    .footer-sig { font-size: 12px; color: #94a3b8; text-align: center; }
+    .footer-sig span { color: #38bdf8; font-weight: 700; }
+  
+    .mode-switcher { width: 100%; max-width: 360px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .mode-link { text-decoration: none; text-align: center; padding: 8px 10px; border-radius: 10px; font-size: 12px; font-weight: 800; background: #082f49; color: #bae6fd; border: 1px solid rgba(125,211,252,0.25); }
+    .mode-link.current { background: linear-gradient(135deg, #0284c7, #0369a1); color: #fff; border-color: #7dd3fc; }
+    .levels-caption { width: 100%; max-width: 360px; font-size: 11.5px; color: #7dd3fc; font-weight: 700; padding: 0 2px; }
+
+  
+    .mode-switcher { width: 100%; max-width: 360px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .mode-link { text-decoration: none; text-align: center; padding: 8px 10px; border-radius: 10px; font-size: 12px; font-weight: 800; background: #082f49; color: #bae6fd; border: 1px solid rgba(125,211,252,0.25); }
+    .mode-link.current { background: linear-gradient(135deg, #0284c7, #0369a1); color: #fff; border-color: #7dd3fc; }
+    .levels-caption { width: 100%; max-width: 360px; font-size: 11.5px; color: #7dd3fc; font-weight: 700; padding: 0 2px; }
+
+  
+    #roundCoinsWrap { color: #fde047; font-weight: 700; }
+    .levels-panel { grid-template-columns: repeat(5, 1fr); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  </style>
+</head>
+<body>
+  <div class="mode-switcher">
+    <a class="mode-link" href="snake.html" id="goSnakeLink">🐍 لعبة الثعبان</a>
+    <a class="mode-link current" href="chests.html" id="goChestsLink">📦 صناديق الكنوز</a>
+  </div>
+  <div class="top-bar">
+    <div class="pill"><span id="lblCoins">النقود</span>: <span id="coins">0</span></div>
+    <div class="pill"><span id="lblStage">المستوى</span>: <span id="stageNum">1</span>/20</div>
+    <button class="action-btn sec-btn" id="soundBtn" type="button">الصوت: تشغيل</button>
+    <button class="action-btn sec-btn" id="langBtn" type="button">English</button>
+  </div>
+  <div class="info-row">
+    <span id="stageTitle">المستوى 1</span>
+    <span id="roundCoinsWrap"><span id="lblRoundCoins">عملات الجولة</span>: <strong id="roundCoins">0</strong></span>
+    <span id="unlockCostInfo">فتح التالي: 15</span>
+  </div>
+  <div class="status-msg" id="statusMsg">اجمع عملات الجولة أو انسحب لتثبيتها قبل القنبلة!</div>
+  <div class="grid-9" id="grid9"></div>
+  <div class="levels-caption" id="levelsCaption">مستويات صناديق الكنوز (1 - 20)</div>
+  <div class="levels-panel" id="levelsPanel"></div>
+  <div class="actions">
+    <button class="action-btn" id="cashOutBtn" type="button">انسحاب وتثبيت</button>
+    <button class="action-btn sec-btn" id="newRoundBtn" type="button">جولة جديدة</button>
+    <button class="action-btn sec-btn" id="unlockNextBtn" type="button">فتح المستوى التالي</button>
+    <button class="action-btn sec-btn" id="resetSaveBtn" type="button">تصفير التقدم</button>
+  </div>
+  <div class="footer-sig"><span id="lblFooter">تصميم وبرمجة</span>: <span>ياسر حشيبر</span></div>
+<script>
+const grid9 = document.getElementById("grid9");
+const levelsPanel = document.getElementById("levelsPanel");
+const coinsEl = document.getElementById("coins");
+const roundCoinsEl = document.getElementById("roundCoins");
+const lblRoundCoins = document.getElementById("lblRoundCoins");
+const stageNumEl = document.getElementById("stageNum");
+const stageTitleEl = document.getElementById("stageTitle");
+const unlockCostInfoEl = document.getElementById("unlockCostInfo");
+const statusMsgEl = document.getElementById("statusMsg");
+const lblCoins = document.getElementById("lblCoins");
+const lblStage = document.getElementById("lblStage");
+const lblFooter = document.getElementById("lblFooter");
+const soundBtn = document.getElementById("soundBtn");
+const langBtn = document.getElementById("langBtn");
+const cashOutBtn = document.getElementById("cashOutBtn");
+const newRoundBtn = document.getElementById("newRoundBtn");
+const unlockNextBtn = document.getElementById("unlockNextBtn");
+const resetSaveBtn = document.getElementById("resetSaveBtn");
+
+const STAGES = [
+  { lvl: 1,  reward: 5,  unlockCost: 0,    ar: "المستوى 1 - المرسى",         en: "Level 1 - Dock" },
+  { lvl: 2,  reward: 7,  unlockCost: 15,   ar: "المستوى 2 - الشعاب",         en: "Level 2 - Reef" },
+  { lvl: 3,  reward: 9,  unlockCost: 35,   ar: "المستوى 3 - اللؤلؤة",        en: "Level 3 - Pearl" },
+  { lvl: 4,  reward: 11, unlockCost: 60,   ar: "المستوى 4 - المرجان",        en: "Level 4 - Coral" },
+  { lvl: 5,  reward: 14, unlockCost: 90,   ar: "المستوى 5 - القبطان",        en: "Level 5 - Captain" },
+  { lvl: 6,  reward: 17, unlockCost: 125,  ar: "المستوى 6 - الأعماق",        en: "Level 6 - Abyss" },
+  { lvl: 7,  reward: 20, unlockCost: 165,  ar: "المستوى 7 - السواحل",        en: "Level 7 - Coast" },
+  { lvl: 8,  reward: 24, unlockCost: 210,  ar: "المستوى 8 - النجوم",         en: "Level 8 - Stars" },
+  { lvl: 9,  reward: 28, unlockCost: 260,  ar: "المستوى 9 - الكنز الذهبي",   en: "Level 9 - Gold" },
+  { lvl: 10, reward: 32, unlockCost: 315,  ar: "المستوى 10 - تاج البحر",     en: "Level 10 - Crown" },
+  { lvl: 11, reward: 36, unlockCost: 375,  ar: "المستوى 11 - نسيم الفجر",    en: "Level 11 - Dawn" },
+  { lvl: 12, reward: 40, unlockCost: 440,  ar: "المستوى 12 - جزيرة الياقوت", en: "Level 12 - Ruby Isle" },
+  { lvl: 13, reward: 45, unlockCost: 510,  ar: "المستوى 13 - بوصلة البحار",  en: "Level 13 - Compass" },
+  { lvl: 14, reward: 50, unlockCost: 585,  ar: "المستوى 14 - كهف الصدف",     en: "Level 14 - Shell Cave" },
+  { lvl: 15, reward: 55, unlockCost: 665,  ar: "المستوى 15 - موج الحرير",    en: "Level 15 - Silk Wave" },
+  { lvl: 16, reward: 60, unlockCost: 750,  ar: "المستوى 16 - قلعة الميناء",  en: "Level 16 - Harbor Fort" },
+  { lvl: 17, reward: 66, unlockCost: 840,  ar: "المستوى 17 - سحر الغروب",    en: "Level 17 - Sunset" },
+  { lvl: 18, reward: 72, unlockCost: 935,  ar: "المستوى 18 - درة الخليج",    en: "Level 18 - Gulf Gem" },
+  { lvl: 19, reward: 80, unlockCost: 1035, ar: "المستوى 19 - أفق الأساطير",  en: "Level 19 - Legend Horizon" },
+  { lvl: 20, reward: 90, unlockCost: 1140, ar: "المستوى 20 - سيد المحيط",    en: "Level 20 - Ocean Lord" }
+];
+
+const I18N = {
+  ar: {
+    goSnake: "🐍 لعبة الثعبان",
+    goChests: "📦 صناديق الكنوز",
+    chestsLevelsCap: "مستويات صناديق الكنوز (1 - 20)",
+    lang: "ar", dir: "rtl", title: "صناديق الكنوز - ياسر حشيبر",
+    coins: "النقود", roundCoins: "عملات الجولة", stage: "المستوى",
+    soundOn: "الصوت: تشغيل", soundOff: "الصوت: مكتوم", langBtn: "English",
+    cashOut: "انسحاب وتثبيت", newRound: "جولة جديدة", unlockNext: "فتح المستوى التالي", resetSave: "تصفير التقدم",
+    footer: "تصميم وبرمجة",
+    startHint: "اجمع عملات الجولة أو انسحب لتثبيتها قبل القنبلة!",
+    winCoin: v => `جمعت +${v} للجولة — واصل أو انسحب لتثبيتها`,
+    hitBomb: lost => `انفجار! خسرت ${lost} من عملات الجولة فقط`,
+    cashedOut: amt => `تم تثبيت +${amt} عملة في رصيدك بأمان!`,
+    noRoundCoins: "لا توجد عملات في الجولة الحالية لتثبيتها",
+    nextCost: c => `فتح التالي: ${c}`,
+    maxStage: "وصلت للمستوى الأخير (20)",
+    needCoins: c => `تحتاج ${c} نقود لفتح المستوى التالي`,
+    unlockedMsg: l => `تم فتح المستوى ${l} بنجاح!`,
+    lockedLabel: c => `🔒 ${c}`
+  },
+  en: {
+    goSnake: "🐍 Snake Game",
+    goChests: "📦 Treasure Boxes",
+    chestsLevelsCap: "Treasure Boxes Levels (1 - 20)",
+    lang: "en", dir: "ltr", title: "Treasure Boxes - Yaser Hashiber",
+    coins: "Coins", roundCoins: "Round", stage: "Level",
+    soundOn: "Sound: On", soundOff: "Sound: Off", langBtn: "العربية",
+    cashOut: "Cash Out", newRound: "New Round", unlockNext: "Unlock Next Level", resetSave: "Reset Progress",
+    footer: "Designed & Coded by",
+    startHint: "Collect round coins or cash out before hitting the bomb!",
+    winCoin: v => `+${v} added to round — push your luck or cash out`,
+    hitBomb: lost => `Boom! You lost ${lost} round coins only`,
+    cashedOut: amt => `Cashed out +${amt} coins safely to your balance!`,
+    noRoundCoins: "No round coins to cash out right now",
+    nextCost: c => `Next unlock: ${c}`,
+    maxStage: "Max Level Reached (20)",
+    needCoins: c => `Need ${c} coins to unlock next level`,
+    unlockedMsg: l => `Level ${l} unlocked!`,
+    lockedLabel: c => `🔒 ${c}`
+  }
+};
+
+let lang = localStorage.getItem("chests_lang") === "en" ? "en" : "ar";
+let coins = Number(localStorage.getItem("chests_coins") || 0);
+let unlockedMax = Math.min(Math.max(Number(localStorage.getItem("chests_unlocked") || 1), 1), 20);
+let activeStage = Math.min(Math.max(Number(localStorage.getItem("chests_active") || 1), 1), 20);
+let roundCoins = 0, bombIndex = 0, opened = [], roundOver = false, soundOn = true, audioCtx = null;
+
+function saveState() {
+  localStorage.setItem("chests_coins", String(coins));
+  localStorage.setItem("chests_unlocked", String(unlockedMax));
+  localStorage.setItem("chests_active", String(activeStage));
+  localStorage.setItem("chests_lang", lang);
+}
+
+function playSfx(kind) {
+  if (!soundOn) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+    if (kind === "coin") {
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(640, now);
+      osc.frequency.exponentialRampToValueAtTime(1040, now + 0.13);
+      gain.gain.setValueAtTime(0.11, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      osc.start(now); osc.stop(now + 0.16);
+    } else if (kind === "bomb") {
+      osc.type = "sawtooth";
+      osc.frequency.setValueAtTime(190, now);
+      osc.frequency.exponentialRampToValueAtTime(42, now + 0.36);
+      gain.gain.setValueAtTime(0.15, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      osc.start(now); osc.stop(now + 0.4);
+    } else if (kind === "cashout" || kind === "unlock") {
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(523, now);
+      osc.frequency.setValueAtTime(784, now + 0.1);
+      gain.gain.setValueAtTime(0.11, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      osc.start(now); osc.stop(now + 0.26);
+    }
+  } catch (e) {}
+}
+
+function getStage() { return STAGES[Math.min(Math.max(activeStage - 1, 0), 19)]; }
+
+function renderUI() {
+  const t = I18N[lang], st = getStage();
+  document.documentElement.lang = t.lang; document.documentElement.dir = t.dir; document.title = t.title;
+  document.getElementById("goSnakeLink").textContent = t.goSnake;
+  document.getElementById("goChestsLink").textContent = t.goChests;
+  document.getElementById("levelsCaption").textContent = t.chestsLevelsCap;
+  lblCoins.textContent = t.coins; lblRoundCoins.textContent = t.roundCoins;
+  lblStage.textContent = t.stage; lblFooter.textContent = t.footer;
+  soundBtn.textContent = soundOn ? t.soundOn : t.soundOff; langBtn.textContent = t.langBtn;
+  cashOutBtn.textContent = t.cashOut; newRoundBtn.textContent = t.newRound;
+  unlockNextBtn.textContent = t.unlockNext; resetSaveBtn.textContent = t.resetSave;
+  coinsEl.textContent = coins; roundCoinsEl.textContent = roundCoins;
+  stageNumEl.textContent = activeStage; stageTitleEl.textContent = lang === "ar" ? st.ar : st.en;
+  cashOutBtn.disabled = roundOver || roundCoins <= 0;
+
+  if (activeStage < 20) {
+    unlockCostInfoEl.textContent = t.nextCost(STAGES[activeStage].unlockCost);
+  } else {
+    unlockCostInfoEl.textContent = t.maxStage;
+  }
+
+  levelsPanel.innerHTML = "";
+  STAGES.forEach(s => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    const isUnlocked = s.lvl <= unlockedMax;
+    btn.className = "lvl-btn" + (s.lvl === activeStage ? " active" : "") + (!isUnlocked ? " locked" : "");
+    btn.textContent = isUnlocked ? `${s.lvl}` : t.lockedLabel(s.unlockCost);
+    btn.addEventListener("click", () => {
+      if (s.lvl <= unlockedMax) {
+        activeStage = s.lvl; saveState(); startRound(t.startHint);
+      } else {
+        statusMsgEl.textContent = t.needCoins(s.unlockCost);
+      }
+    });
+    levelsPanel.appendChild(btn);
+  });
+}
+
+function renderGrid() {
+  const st = getStage();
+  grid9.innerHTML = "";
+  for (let i = 0; i < 9; i++) {
+    const card = document.createElement("button");
+    card.type = "button";
+    card.className = "box-card";
+    const isOpen = opened.includes(i);
+    if (isOpen || (roundOver && i === bombIndex)) {
+      if (i === bombIndex) {
+        card.classList.add("opened-bomb");
+        card.innerHTML = `<span>💣</span><span class="box-val">BOOM</span>`;
+      } else {
+        card.classList.add("opened-coin");
+        card.innerHTML = `<span>🪙</span><span class="box-val">+${st.reward}</span>`;
+      }
+      card.disabled = true;
+    } else {
+      card.innerHTML = `<span>📦</span><span class="box-val">#${i + 1}</span>`;
+      card.disabled = roundOver;
+      card.addEventListener("click", () => pickBox(i));
+    }
+    grid9.appendChild(card);
+  }
+}
+
+function startRound(msg) {
+  bombIndex = Math.floor(Math.random() * 9);
+  opened = []; roundCoins = 0; roundOver = false;
+  statusMsgEl.textContent = msg || I18N[lang].startHint;
+  renderUI(); renderGrid();
+}
+
+function pickBox(idx) {
+  if (roundOver || opened.includes(idx)) return;
+  const t = I18N[lang], st = getStage();
+  if (idx === bombIndex) {
+    const lost = roundCoins;
+    roundCoins = 0; roundOver = true;
+    playSfx("bomb");
+    statusMsgEl.textContent = t.hitBomb(lost);
+    renderUI(); renderGrid();
+  } else {
+    opened.push(idx);
+    roundCoins += st.reward;
+    playSfx("coin");
+    statusMsgEl.textContent = t.winCoin(st.reward);
+    renderUI(); renderGrid();
+  }
+}
+
+cashOutBtn.addEventListener("click", () => {
+  const t = I18N[lang];
+  if (roundOver || roundCoins <= 0) { statusMsgEl.textContent = t.noRoundCoins; return; }
+  const taken = roundCoins;
+  coins += taken; roundCoins = 0; roundOver = true;
+  saveState(); playSfx("cashout");
+  statusMsgEl.textContent = t.cashedOut(taken);
+  renderUI(); renderGrid();
+});
+
+unlockNextBtn.addEventListener("click", () => {
+  const t = I18N[lang];
+  if (activeStage >= 20) { statusMsgEl.textContent = t.maxStage; return; }
+  const nextSt = STAGES[activeStage];
+  if (unlockedMax > activeStage) {
+    activeStage += 1; saveState(); startRound(t.unlockedMsg(activeStage)); return;
+  }
+  if (coins >= nextSt.unlockCost) {
+    coins -= nextSt.unlockCost; unlockedMax = nextSt.lvl; activeStage = nextSt.lvl;
+    saveState(); playSfx("unlock"); startRound(t.unlockedMsg(activeStage));
+  } else {
+    statusMsgEl.textContent = t.needCoins(nextSt.unlockCost);
+  }
+});
+
+newRoundBtn.addEventListener("click", () => startRound());
+soundBtn.addEventListener("click", () => { soundOn = !soundOn; renderUI(); });
+langBtn.addEventListener("click", () => { lang = lang === "ar" ? "en" : "ar"; saveState(); renderUI(); });
+resetSaveBtn.addEventListener("click", () => {
+  coins = 0; roundCoins = 0; unlockedMax = 1; activeStage = 1;
+  saveState(); startRound();
+});
+
+startRound();
+</script></body></html>

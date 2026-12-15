@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Treasure Chest Base & Lid -->
+    <path
+        android:fillColor="#B45309"
+        android:strokeColor="#FDE68A"
+        android:strokeWidth="2"
+        android:pathData="M31,56 L77,56 L77,77 L31,77 Z" />
+    <path
+        android:fillColor="#D97706"
+        android:strokeColor="#FDE68A"
+        android:strokeWidth="2"
+        android:pathData="M30,47 Q54,39 78,47 L77,56 L31,56 Z" />
+    <!-- Chest Lock & Bands -->
+    <path
+        android:fillColor="#FBBF24"
+        android:pathData="M42,45 L46,45 L46,77 L42,77 Z M62,45 L66,45 L66,77 L62,77 Z" />
+    <path
+        android:fillColor="#F59E0B"
+        android:strokeColor="#FEF3C7"
+        android:strokeWidth="1.5"
+        android:pathData="M50,53 L58,53 L58,64 L50,64 Z" />
+    <!-- Sea Wave Accent -->
+    <path
+        android:fillColor="#38BDF8"
+        android:pathData="M24,81 Q39,75 54,81 T84,81 L84,87 Q69,82 54,87 T24,87 Z" />
+    <!-- Coiled Sea Snake -->
+    <path
+        android:fillColor="none"
+        android:strokeColor="#34D399"
+        android:strokeWidth="6.5"
+        android:strokeLineCap="round"
+        android:pathData="M29,39 C29,26 46,25 46,35 C46,43 35,43 38,34 C40,28 52,27 56,34" />
+    <path
+        android:fillColor="#10B981"
+        android:pathData="M56,29 L66,34 L56,39 Z" />
+    <path
+        android:fillColor="#064E3B"
+        android:pathData="M61,32.5 L63,33.5 L61,34.5 Z" />
+</vector>
