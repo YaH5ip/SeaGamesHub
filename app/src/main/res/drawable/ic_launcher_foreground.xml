@@ -30,7 +30,7 @@
         android:pathData="M24,81 Q39,75 54,81 T84,81 L84,87 Q69,82 54,87 T24,87 Z" />
     <!-- Coiled Sea Snake -->
     <path
-        android:fillColor="none"
+        android:fillColor="@android:color/transparent"
         android:strokeColor="#34D399"
         android:strokeWidth="6.5"
         android:strokeLineCap="round"
